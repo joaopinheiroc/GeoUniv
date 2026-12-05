@@ -6,7 +6,7 @@ Trabalho final da disciplina _QXD0011 - Fundamentos de Banco de Dados - 2026.2_ 
 
 API REST para gerenciar campi, blocos, espaços, departamentos, usuários, reservas, ocorrências, eventos, equipamentos e manutenções de uma universidade, desenvolvida com FastAPI e PostgreSQL.
 
-> **Projeto acadêmico.** As consultas foram escritas em SQL puro, sem uso de ORM, pois o objetivo da disciplina é praticar modelagem relacional, restrições de integridade e comandos SQL diretamente.
+> Este é um projeto acadêmico. Escrevemos as consultas em SQL puro, sem ORM, para praticar o que vimos na disciplina.
 
 ## Integrantes
 
