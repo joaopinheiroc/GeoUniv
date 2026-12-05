@@ -3,6 +3,8 @@ from fastapi import FastAPI
 from routers.crud_campus import router as campus_router
 from routers.crud_bloco import router as bloco_router
 from routers.crud_espaco import router as espaco_router
+from routers.crud_departamento import router as departamento_router
+from routers.crud_usuario import router as usuario_router
 
 app = FastAPI(
     title="API GeoUniv",
@@ -12,3 +14,5 @@ app = FastAPI(
 app.include_router(campus_router, tags=["Campus"])
 app.include_router(bloco_router, tags=["Blocos"])
 app.include_router(espaco_router, tags=["Espaços"])
+app.include_router(departamento_router, tags=["Departamentos"])
+app.include_router(usuario_router, tags=["Usuários"])
