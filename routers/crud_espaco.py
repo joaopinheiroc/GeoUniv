@@ -34,11 +34,23 @@ async def get_espaco(id_espaco: int):
 async def criar_espaco(esp: Espaco):
     conn = get_connection()
     cur = conn.cursor()
+    if esp.id_espaco is not None:
+        cur.execute("SELECT id_espaco FROM espaco WHERE id_espaco=%s", (esp.id_espaco,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Espaço já existe")
     try:
-        cur.execute(
-            "INSERT INTO espaco (numero, nome, capacidade, tipo, id_bloco) VALUES (%s, %s, %s, %s, %s)",
-            (esp.numero, esp.nome, esp.capacidade, esp.tipo, esp.id_bloco)
-        )
+        if esp.id_espaco is not None:
+            cur.execute(
+                "INSERT INTO espaco (id_espaco, numero, nome, capacidade, tipo, id_bloco) VALUES (%s, %s, %s, %s, %s, %s)",
+                (esp.id_espaco, esp.numero, esp.nome, esp.capacidade, esp.tipo, esp.id_bloco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO espaco (numero, nome, capacidade, tipo, id_bloco) VALUES (%s, %s, %s, %s, %s)",
+                (esp.numero, esp.nome, esp.capacidade, esp.tipo, esp.id_bloco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

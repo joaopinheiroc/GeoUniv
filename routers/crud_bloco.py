@@ -34,11 +34,23 @@ async def get_bloco(id_bloco: int):
 async def criar_bloco(blo: Bloco):
     conn = get_connection()
     cur = conn.cursor()
+    if blo.id_bloco is not None:
+        cur.execute("SELECT id_bloco FROM bloco WHERE id_bloco=%s", (blo.id_bloco,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Bloco já existe")
     try:
-        cur.execute(
-            "INSERT INTO bloco (nome, sigla, id_campus) VALUES (%s, %s, %s)",
-            (blo.nome, blo.sigla, blo.id_campus)
-        )
+        if blo.id_bloco is not None:
+            cur.execute(
+                "INSERT INTO bloco (id_bloco, nome, sigla, id_campus) VALUES (%s, %s, %s, %s)",
+                (blo.id_bloco, blo.nome, blo.sigla, blo.id_campus)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO bloco (nome, sigla, id_campus) VALUES (%s, %s, %s)",
+                (blo.nome, blo.sigla, blo.id_campus)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

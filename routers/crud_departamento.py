@@ -34,11 +34,23 @@ async def get_departamento(id_depto: int):
 async def criar_departamento(dep: Departamento):
     conn = get_connection()
     cur = conn.cursor()
+    if dep.id_depto is not None:
+        cur.execute("SELECT id_depto FROM departamento WHERE id_depto=%s", (dep.id_depto,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Departamento já existe")
     try:
-        cur.execute(
-            "INSERT INTO departamento (nome, centro_academico, id_chefe) VALUES (%s, %s, %s)",
-            (dep.nome, dep.centro_academico, dep.id_chefe)
-        )
+        if dep.id_depto is not None:
+            cur.execute(
+                "INSERT INTO departamento (id_depto, nome, centro_academico, id_chefe) VALUES (%s, %s, %s, %s)",
+                (dep.id_depto, dep.nome, dep.centro_academico, dep.id_chefe)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO departamento (nome, centro_academico, id_chefe) VALUES (%s, %s, %s)",
+                (dep.nome, dep.centro_academico, dep.id_chefe)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

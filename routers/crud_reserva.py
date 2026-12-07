@@ -34,11 +34,23 @@ async def get_reserva(id_reserva: int):
 async def criar_reserva(res: Reserva):
     conn = get_connection()
     cur = conn.cursor()
+    if res.id_reserva is not None:
+        cur.execute("SELECT id_reserva FROM reserva WHERE id_reserva=%s", (res.id_reserva,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Reserva já existe")
     try:
-        cur.execute(
-            "INSERT INTO reserva (data_hora_inicio, data_hora_fim, status, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s)",
-            (res.data_hora_inicio, res.data_hora_fim, res.status, res.id_usuario, res.id_espaco)
-        )
+        if res.id_reserva is not None:
+            cur.execute(
+                "INSERT INTO reserva (id_reserva, data_hora_inicio, data_hora_fim, status, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s, %s)",
+                (res.id_reserva, res.data_hora_inicio, res.data_hora_fim, res.status, res.id_usuario, res.id_espaco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO reserva (data_hora_inicio, data_hora_fim, status, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s)",
+                (res.data_hora_inicio, res.data_hora_fim, res.status, res.id_usuario, res.id_espaco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

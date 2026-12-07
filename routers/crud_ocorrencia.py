@@ -34,11 +34,23 @@ async def get_ocorrencia(id_ocorrencia: int):
 async def criar_ocorrencia(oco: Ocorrencia):
     conn = get_connection()
     cur = conn.cursor()
+    if oco.id_ocorrencia is not None:
+        cur.execute("SELECT id_ocorrencia FROM ocorrencia WHERE id_ocorrencia=%s", (oco.id_ocorrencia,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Ocorrência já existe")
     try:
-        cur.execute(
-            "INSERT INTO ocorrencia (descricao_problema, data_registro, status_resolucao, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s)",
-            (oco.descricao_problema, oco.data_registro, oco.status_resolucao, oco.id_usuario, oco.id_espaco)
-        )
+        if oco.id_ocorrencia is not None:
+            cur.execute(
+                "INSERT INTO ocorrencia (id_ocorrencia, descricao_problema, data_registro, status_resolucao, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s, %s)",
+                (oco.id_ocorrencia, oco.descricao_problema, oco.data_registro, oco.status_resolucao, oco.id_usuario, oco.id_espaco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO ocorrencia (descricao_problema, data_registro, status_resolucao, id_usuario, id_espaco) VALUES (%s, %s, %s, %s, %s)",
+                (oco.descricao_problema, oco.data_registro, oco.status_resolucao, oco.id_usuario, oco.id_espaco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

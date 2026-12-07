@@ -34,11 +34,23 @@ async def get_evento(id_evento: int):
 async def criar_evento(eve: Evento):
     conn = get_connection()
     cur = conn.cursor()
+    if eve.id_evento is not None:
+        cur.execute("SELECT id_evento FROM evento WHERE id_evento=%s", (eve.id_evento,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Evento já existe")
     try:
-        cur.execute(
-            "INSERT INTO evento (nome, descricao, data_evento, carga_horaria, publico_estimado, id_espaco) VALUES (%s, %s, %s, %s, %s, %s)",
-            (eve.nome, eve.descricao, eve.data_evento, eve.carga_horaria, eve.publico_estimado, eve.id_espaco)
-        )
+        if eve.id_evento is not None:
+            cur.execute(
+                "INSERT INTO evento (id_evento, nome, descricao, data_evento, carga_horaria, publico_estimado, id_espaco) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                (eve.id_evento, eve.nome, eve.descricao, eve.data_evento, eve.carga_horaria, eve.publico_estimado, eve.id_espaco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO evento (nome, descricao, data_evento, carga_horaria, publico_estimado, id_espaco) VALUES (%s, %s, %s, %s, %s, %s)",
+                (eve.nome, eve.descricao, eve.data_evento, eve.carga_horaria, eve.publico_estimado, eve.id_espaco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

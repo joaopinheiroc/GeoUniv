@@ -34,11 +34,23 @@ async def get_campus(id_campus: int):
 async def criar_campus(cam: Campus):
     conn = get_connection()
     cur = conn.cursor()
+    if cam.id_campus is not None:
+        cur.execute("SELECT id_campus FROM campus WHERE id_campus=%s", (cam.id_campus,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Campus já existe")
     try:
-        cur.execute(
-            "INSERT INTO campus (nome, endereco) VALUES (%s, %s)",
-            (cam.nome, cam.endereco)
-        )
+        if cam.id_campus is not None:
+            cur.execute(
+                "INSERT INTO campus (id_campus, nome, endereco) VALUES (%s, %s, %s)",
+                (cam.id_campus, cam.nome, cam.endereco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO campus (nome, endereco) VALUES (%s, %s)",
+                (cam.nome, cam.endereco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

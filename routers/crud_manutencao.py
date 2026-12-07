@@ -34,11 +34,23 @@ async def get_manutencao(id_manutencao: int):
 async def criar_manutencao(man: Manutencao):
     conn = get_connection()
     cur = conn.cursor()
+    if man.id_manutencao is not None:
+        cur.execute("SELECT id_manutencao FROM manutencao WHERE id_manutencao=%s", (man.id_manutencao,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Manutenção já existe")
     try:
-        cur.execute(
-            "INSERT INTO manutencao (tipo_manutencao, data_execucao, custo_estimado, id_espaco) VALUES (%s, %s, %s, %s)",
-            (man.tipo_manutencao, man.data_execucao, man.custo_estimado, man.id_espaco)
-        )
+        if man.id_manutencao is not None:
+            cur.execute(
+                "INSERT INTO manutencao (id_manutencao, tipo_manutencao, data_execucao, custo_estimado, id_espaco) VALUES (%s, %s, %s, %s, %s)",
+                (man.id_manutencao, man.tipo_manutencao, man.data_execucao, man.custo_estimado, man.id_espaco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO manutencao (tipo_manutencao, data_execucao, custo_estimado, id_espaco) VALUES (%s, %s, %s, %s)",
+                (man.tipo_manutencao, man.data_execucao, man.custo_estimado, man.id_espaco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

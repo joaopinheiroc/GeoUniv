@@ -34,11 +34,23 @@ async def get_equipamento(id_equipamento: int):
 async def criar_equipamento(equ: Equipamento):
     conn = get_connection()
     cur = conn.cursor()
+    if equ.id_equipamento is not None:
+        cur.execute("SELECT id_equipamento FROM equipamento WHERE id_equipamento=%s", (equ.id_equipamento,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Equipamento já existe")
     try:
-        cur.execute(
-            "INSERT INTO equipamento (num_patrimonio, nome, estado_conservacao, id_espaco) VALUES (%s, %s, %s, %s)",
-            (equ.num_patrimonio, equ.nome, equ.estado_conservacao, equ.id_espaco)
-        )
+        if equ.id_equipamento is not None:
+            cur.execute(
+                "INSERT INTO equipamento (id_equipamento, num_patrimonio, nome, estado_conservacao, id_espaco) VALUES (%s, %s, %s, %s, %s)",
+                (equ.id_equipamento, equ.num_patrimonio, equ.nome, equ.estado_conservacao, equ.id_espaco)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO equipamento (num_patrimonio, nome, estado_conservacao, id_espaco) VALUES (%s, %s, %s, %s)",
+                (equ.num_patrimonio, equ.nome, equ.estado_conservacao, equ.id_espaco)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()

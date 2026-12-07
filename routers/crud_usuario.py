@@ -34,11 +34,23 @@ async def get_usuario(id_usuario: int):
 async def criar_usuario(usu: Usuario):
     conn = get_connection()
     cur = conn.cursor()
+    if usu.id_usuario is not None:
+        cur.execute("SELECT id_usuario FROM usuario WHERE id_usuario=%s", (usu.id_usuario,))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            raise HTTPException(400, "Usuário já existe")
     try:
-        cur.execute(
-            "INSERT INTO usuario (matricula, nome, email, id_depto) VALUES (%s, %s, %s, %s)",
-            (usu.matricula, usu.nome, usu.email, usu.id_depto)
-        )
+        if usu.id_usuario is not None:
+            cur.execute(
+                "INSERT INTO usuario (id_usuario, matricula, nome, email, id_depto) VALUES (%s, %s, %s, %s, %s)",
+                (usu.id_usuario, usu.matricula, usu.nome, usu.email, usu.id_depto)
+            )
+        else:
+            cur.execute(
+                "INSERT INTO usuario (matricula, nome, email, id_depto) VALUES (%s, %s, %s, %s)",
+                (usu.matricula, usu.nome, usu.email, usu.id_depto)
+            )
         conn.commit()
     except Exception as e:
         conn.rollback()
